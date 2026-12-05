@@ -1,6 +1,10 @@
-name: moon-generator
-version: 1.0.2
-author: Yukiiro-Nite
-main: me.yukiironite.Main
-api-version: 1.16
-load: startup
+name: MoonGenerator
+version: "${version}"
+main: io.vasuvo.moongenerator.MoonGeneratorPlugin
+api-version: "26.3"
+# Must be enabled before worlds load, so Multiverse (and bukkit.yml) can use the generator.
+load: STARTUP
+loadbefore: [Multiverse-Core]
+description: Moon world generator (craters, maria and highlands, stone/deepslate underground with ores).
+authors: [vasuvo, Yukiiro-Nite]
+website: https://github.com/vasuvo/MoonGenerator

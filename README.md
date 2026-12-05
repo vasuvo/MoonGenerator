@@ -1,73 +1,71 @@
-# Moon Generator
-This is a spigot plugin that generates a moon like terrain.
+# MoonGenerator
 
-## Terrain Features
-###### Images rendered with [optifine](https://optifine.net/home) and [SEUS Renewed](https://www.sonicether.com/seus/)
-### Surface
-![Rolling gravel hills](preview/surface.png)
-The rolling gravel hills under the dark starry sky shelter skeletons and ghasts. A wondering player may discover craters seething with brimstone.
-### Craters
-![Seething crater](preview/crater.png)
-Immolating impacts pockmark the surface of the moon. Brave players may unearth ancient treasures nestled in the molten debris.
-### Upper Caverns
-![Upper caverns](preview/upper_caverns.png)
-Common resources can be found in abundance in these long winding passageways. Industrious players will quickly find their inventories stuffed when exploring this area.
-### Lower Caverns
-![Lower caverns](preview/lower_caverns.png)
-Basalt stalactites hang ominously above vast and open blackstone caverns. Obsidian tipped spikes seep strange purple liquid. Curious players may find what lies beneath the hot blackstone crust.
-### Core
-![Molten core](preview/core.png)
-Daring miners who dig too deep will be overwhelmed by oppressive heat in the sweltering sauna that is the core. Only the most endurant miners will extract the riches of the molten depths.
+A Paper 26.3 world generator for a moon world: cratered regolith plains and highlands on the
+surface, and a normal stone/deepslate underground with vanilla-like ore veins and caves. It was built
+for the ATDisc server's Minetorio **Moon** planet (`plugins/Minetorio/planets.yml`, world `moon`).
 
-## Recommended setup
-This plugin should be used with [multiverse](https://www.curseforge.com/minecraft/bukkit-plugins/multiverse-core) to handle world creation and management. To create a new world with this generator, admins can use the following command.
-```
-/mv create moon NORMAL -g moon-generator
-```
+It is a rewrite of [Yukiiro-Nite/moon-generator](https://github.com/Yukiiro-Nite/moon-generator)
+(Spigot 1.16, MIT, [CurseForge](https://www.curseforge.com/minecraft/bukkit-plugins/moon-generator)).
+The upstream git history is kept. From upstream it keeps the crater profile (parabolic bowl, raised
+rim, sloping apron) and the idea of rolling regolith hills. It replaces upstream's Nether-style
+underground (blackstone, basalt caverns, molten core) with stone and deepslate, so ores look like
+vanilla ores.
 
-Additionally, Admins are encouraged to turn off weather and daylight tick, as well as setting the time to midnight. This will help the world feel more moon-like. While the admin is in the moon world, they can use the following commands.
+## Using it
+
+1. Put `MoonGenerator-<version>.jar` in `plugins/` and restart. It loads at STARTUP, before worlds,
+   so Multiverse can use it.
+2. Create the world: `/mv create moon normal -g MoonGenerator`
+3. Optional, for the moon feel: `/mvm set weather false moon`, and while in the world
+   `/gamerule doDaylightCycle false` + `/time set midnight`. (On ATDisc, Minetorio already halves
+   the day speed and sets storms to 0 on the Moon.)
+
+Terrain settings are in `plugins/MoonGenerator/config.yml`. They only affect chunks generated after a
+restart, so settle them before exploring, or old and new chunks will meet at seams.
+
+## What it generates
+
+From the top of a column down:
+
+| Layer | Blocks |
+| :--- | :--- |
+| Regolith (2-3 blocks) | **Maria** (dark lowlands): gray concrete powder, light-gray patches, tuff flecks. **Highlands**: light-gray concrete powder, andesite patches, calcite flecks. **Crater ejecta**: bright light-gray/white powder and calcite fading out from each crater. **Crater bowls**: no dust, bare andesite and tuff |
+| Subsoil (3 blocks) | Smooth basalt under the maria, andesite under the highlands |
+| Rock | Stone, turning into deepslate from y=8 down to y=0 (dithered like vanilla), bedrock floor |
+| Ores | Coal, iron, copper, gold, redstone, lapis and diamond veins, vanilla-like heights. They only replace stone/deepslate, so the right ore variant always sits in the right background |
+| Caves | Wide caverns plus winding tunnels, never within 8 blocks of the surface (the dust is gravity-affected, so it always stays supported). Caves at or below y=-54 are lava |
+
+Surface heights run from roughly y=45 to y=120. All vanilla generation steps (trees, lakes,
+structures, vanilla ores, mob spawning at generation) are off. Biome is configurable and is the
+same everywhere (default `minecraft:plains`). **The biome matters for Minetorio:** its resource zones
+spawn by biome rules (copper likes plains/savanna, iron likes cold areas and caves, oil needs warm
+biomes, uranium cold ones).
+
+## Building
+
 ```
-/mvm set weather false
-/gamerule doDaylightCycle
-/time set midnight
-```
-### Using with [zone-commands](https://github.com/Yukiiro-Nite/zone-commands)
-One can use the zone-commands plugin to allow players to get to the moon dimension by flying above the build limit. The following config would allow players to travel to and from the moon by moving above y = 300.
-```yaml
-zones:
-  overworld-to-moon:
-    type: boundry
-    world: world
-    condition: '{player.y} > 300'
-    enter:
-      tp:
-        world: moon
-        location:
-          y: 300
-        motion:
-          y: '-{player.y}'
-  moon-to-overworld:
-    type: boundry
-    world: moon
-    condition: '{player.y} > 300'
-    enter:
-      tp:
-        world: world
-        location:
-          y: 300
-        motion:
-          y: '-{player.y}'
+./gradlew build      # compile + unit tests -> build/libs/MoonGenerator-<version>.jar
+./gradlew preview    # render build/preview/{map,heights,slice}.png without a server
+./gradlew preview -Pseed=42 -Psize=1024
+./gradlew runServer  # local Paper 26.3 test server (needs eula.txt accepted in run/)
 ```
 
-### Config
-You can use the config to control the spawning of craters.
-```yaml
-# Should craters be generated?
-generate-craters: true
-# 1 out of every chunks-per-crater chunks will generate a crater.
-#  - Lower numbers mean more craters
-#  - Higher numbers mean fewer craters
-#  - As of V1.0.0, A chunks-per-crater that is too low may cause run-away generation
-#    and will cause your server to time out.
-chunks-per-crater: 512
-```
+Java 25 and the Paper 26.3 API (`26.3.build.231-stable`, the ATDisc build).
+
+## Code map
+
+`io.vasuvo.moongenerator.terrain` is the terrain core. It is plain Java with no server calls
+(only Bukkit's simplex noise classes), so tests and the preview tool run without a server.
+
+- `MoonTerrain`: builds a chunk: surface shape, layers, caves (3D noise on a 4-block grid,
+  trilinearly interpolated), ores.
+- `CraterField`: deterministic craters. One crater at most per cell, derived from the seed, so no
+  state is stored and chunks can generate in any order or in parallel.
+- `OreSpec`, `TerrainSettings`, `ChunkBuffer`, `MoonBlock`, `Hash`.
+
+`io.vasuvo.moongenerator` is the Bukkit adapter: `MoonGeneratorPlugin`, `MoonChunkGenerator`
+(copies a `ChunkBuffer` into Paper's `ChunkData`), `SettingsLoader` (config.yml) and
+`FixedBiomeProvider`.
+
+Every random choice is a hash of the seed and coordinates. Features that cross chunk borders
+(craters, ore veins) are recomputed by each chunk they touch.

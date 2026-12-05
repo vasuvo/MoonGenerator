@@ -1,8 +1,53 @@
-# Should craters be generated?
-generate-craters: true
-# 1 out of every chunks-per-crater chunks will generate a crater.
-#  - Lower numbers mean more craters
-#  - Higher numbers mean fewer craters
-#  - As of V1.0.0, A chunks-per-crater that is too low may cause run-away generation
-#    and will cause your server to time out.
-chunks-per-crater: 512
+# MoonGenerator settings.
+#
+# These shape the terrain as chunks are generated. Changing them after a moon world exists only
+# affects chunks generated afterwards and leaves visible seams, so settle them before exploring.
+# Restart the server after editing (there is no reload command).
+
+# Biome for the whole world. Besides fog/sky colour and mob spawns, Minetorio uses the biome to
+# decide which resource zones can spawn (copper favours plains/savanna, iron favours cold areas
+# and caves, oil needs warm biomes, uranium cold ones). Any biome id works, e.g. minecraft:savanna.
+biome: minecraft:plains
+
+terrain:
+  # Surface height of the dark lowland plains ("maria").
+  base-height: 70
+  # How much higher the light highlands sit than the maria.
+  highland-rise: 22
+  # Hill amplitude in the maria (gentle) and in the highlands (rough).
+  maria-hills: 6
+  highland-hills: 20
+
+craters:
+  enabled: true
+  # The world is split into square cells of this many blocks; each holds at most one crater.
+  cell-size: 48
+  # Chance (0-1) that a cell holds a crater.
+  chance: 0.6
+  # Crater radius range in blocks. Small craters are much more common than big ones.
+  # Depth is radius / 4, and the rim rises about half that.
+  min-radius: 5
+  max-radius: 80
+
+caves:
+  # Caverns and winding tunnels in the stone/deepslate (never within 8 blocks of the surface).
+  enabled: true
+  # Caves at or below this height are filled with lava.
+  lava-level: -54
+
+# Ore veins. They only replace stone (normal ore) and deepslate (deepslate ore), so ores always
+# sit in a stone/deepslate background. Stone turns into deepslate between y=8 and y=0.
+#   ore: COAL, IRON, COPPER, GOLD, REDSTONE, LAPIS, DIAMOND or EMERALD
+#   min-y / max-y: heights of vein centres
+#   veins: veins per chunk;  size: blocks per vein
+#   distribution: UNIFORM (any height) or TRIANGLE (most common halfway between min-y and max-y)
+# Defaults are close to vanilla.
+ores:
+  - {ore: COAL, min-y: 0, max-y: 160, veins: 18, size: 14, distribution: UNIFORM}
+  - {ore: IRON, min-y: -24, max-y: 56, veins: 10, size: 9, distribution: TRIANGLE}
+  - {ore: IRON, min-y: -64, max-y: 72, veins: 10, size: 4, distribution: UNIFORM}
+  - {ore: COPPER, min-y: -16, max-y: 112, veins: 16, size: 10, distribution: TRIANGLE}
+  - {ore: GOLD, min-y: -64, max-y: 32, veins: 4, size: 9, distribution: TRIANGLE}
+  - {ore: REDSTONE, min-y: -64, max-y: 15, veins: 4, size: 8, distribution: UNIFORM}
+  - {ore: LAPIS, min-y: -64, max-y: 64, veins: 3, size: 7, distribution: TRIANGLE}
+  - {ore: DIAMOND, min-y: -64, max-y: 16, veins: 5, size: 4, distribution: UNIFORM}

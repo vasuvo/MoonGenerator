@@ -41,6 +41,16 @@ The README holds the user-facing docs. This file records the history, decisions 
   The first try (cell 96, chance 0.55, radius 8..72, skew 2.2) looked far too sparse.
 - Terrain settings must not change after the live `moon` world exists (seams).
 
+## Live server facts
+
+- v2.0.0 deployed 2026-12-05 21:49 CET as `plugins/MoonGenerator.jar`. Expected log lines:
+  `Enabling MoonGenerator v2.0.0` and `Moon terrain ready: biome minecraft:plains, craters on,
+  caves on, 8 ore layers.`
+- **"Providing moon terrain for world 'world'" at startup is harmless.** Multiverse-Core 5 asks
+  every plugin for a generator while it enables, to find generator plugins. By then the overworld
+  is already loaded with its own generator (VoidWorldGenerator, from bukkit.yml and Multiverse
+  worlds.yml). Consider making that log line debug-level in the next release.
+
 ## Working rules (same as the other ATDisc plugins)
 
 - GitHub: **vasuvo only** (repo-local identity and gh credential helper are set). Commit messages end

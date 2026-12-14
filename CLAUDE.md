@@ -7,6 +7,8 @@ The README holds the user-facing docs. This file records the history, decisions 
 - Started 2026-12-05 as a port of Yukiiro-Nite/moon-generator 1.0.2 (Spigot 1.16, last updated
   2020). The upstream GitHub repo has no LICENSE file, but its CurseForge page lists MIT. LICENSE
   credits both authors under MIT.
+- Branch `original` holds only the author's code, and ATDISC-CHANGES.md lists what we changed (workspace
+  `plugins/MODIFYING.md`).
 - The upstream history is kept. The remote `upstream` is Yukiiro-Nite's repo, and `origin` is
   vasuvo/MoonGenerator. The first vasuvo commit removes the Maven build and rewrites everything.
 - Purpose: the `moon` world for Minetorio's Moon planet on ATDisc. Minetorio's Moon settings (in
